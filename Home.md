@@ -10,9 +10,11 @@ pkgs.forEach(function (pkg) {
 	}
 
 	if (pkg.versions[pkg.versions.length - 1].installed) {
-		gs.info('Detected up-to-date package: ' + pkg.name);
+		gs.info('Detected up-to-date package: ' + pkg.id);
 	} else {
-		gs.info('Detected outdated package: ' + pkg.name);
+		gs.info('Detected outdated package: ' + pkg.id
+			+ '\nPlease visit https://developer.servicenow.com/connect.do#!/share/contents/' + pkg.id
+		);
 	}
 });
 
@@ -24,14 +26,15 @@ function scanUpdateSets(updateSetHashMap) {
 		var hashes = [];
 		var updateGr = new GlideRecord('sys_update_xml');
 		updateGr.addQuery('update_set', updateSetGr.sys_id);
-		updateGr.addNotNullQuery('payload_hash');
 		updateGr.query();
 		while (updateGr.next()) {
-			hashes.push(updateGr.payload_hash.toString());
+			if (updateGr.payload_hash) hashes.push(updateGr.payload_hash.toString());
+			else hashes.push(new GlideDigest().getSHA256Hex(updateGr.payload.toString()));
 		}
 
-		if (hashes.sort().length) {
-			var hash = new GlideDigest().getSHA256Hex(hashes.join(','));
+		var hash = hashes.length && new GlideDigest().getSHA256Hex(hashes.sort().join(','));
+		//gs.info(updateSetGr.sys_id + '/' + hash + '/' + updateSetGr.name);
+		if (hash && hash in updateSetHashMap) {			
 			var pkgVer = updateSetHashMap[hash];
 			pkgVer.installed = true;
 			pkgVer.pkg.installed = true;
