@@ -54,7 +54,7 @@ function buildUpdateSetHashMap(pkgHashes) {
 function getPkgHashes(token) {
 	var req = new sn_ws.RESTMessageV2();
 	req.setHttpMethod('get');
-	req.setEndpoint('https://api.github.com/repos/kr4uzi/ServiceNow-Developer-Share-Sync/contents/packages.json');
+	req.setEndpoint('https://api.github.com/repos/IntruxGmbH/ServiceNow-Developer-Share-Sync/contents/packages.json');
 	if (token) {
 		req.setRequestHeader('Authorization', 'Bearer ' + token);
 	}
