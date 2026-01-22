@@ -20,16 +20,17 @@ function scanUpdateSets(updateSetHashMap) {
 	updateSetGr.orderByDesc('sys_created_on');
 	updateSetGr.query();
 	while (updateSetGr.next()) {
-		var hash = 0;
+		var hashes = [];
 		var updateGr = new GlideRecord('sys_update_xml');
 		updateGr.addQuery('update_set', updateSetGr.sys_id);
 		updateGr.addNotNullQuery('payload_hash');
 		updateGr.query();
 		while (updateGr.next()) {
-			hash += parseInt(updateGr.payload_hash);
+			hashes.push(updateGr.payload_hash.toString());
 		}
 
-		if (hash && hash in updateSetHashMap) {
+		if (hashes.sort().length) {
+			var hash = new GlideDigest().getSHA256Hex(hashes.join(','));
 			var pkgVer = updateSetHashMap[hash];
 			pkgVer.installed = true;
 			pkgVer.pkg.installed = true;
