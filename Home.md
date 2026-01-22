@@ -10,9 +10,9 @@ pkgs.forEach(function (pkg) {
 	}
 
 	if (pkg.versions[pkg.versions.length - 1].installed) {
-		gs.info('Detected up-to-date package: ' + pkg.id);
+		gs.info('Detected up-to-date package: ' + pkg.name);
 	} else {
-		gs.info('Detected outdated package: ' + pkg.id
+		gs.info('Detected outdated package: ' + pkg.name
 			+ '\nPlease visit https://developer.servicenow.com/connect.do#!/share/contents/' + pkg.id
 		);
 	}
